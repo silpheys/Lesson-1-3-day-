@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок 1: Текстовый ИИ — Презентация для демонстрации</title>
+    <!-- Подключение шрифтов Space Grotesk (заголовки) и Plus Jakarta Sans (текст) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* 1. БАЗОВАЯ НАСТРОЙКА И СБРОС СТИЛЕЙ */
+        * {
+            box-sizing: border-box;
+        }
+
+        p {
+            margin: 0;
+            margin-bottom: 12px;
+        }
+
+        body {
+            background-color: #030712;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* 1.1 КОНТЕЙНЕР СЛАЙДА (ФИКСИРОВАННЫЙ РАЗМЕР 1280x720) */
+        .slide-container {
+            align-items: center;
+            background-color: #0b0f19;
+            /* Темный технологичный фон */
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            display: none;
+            /* Скрыты по умолчанию, переключаются через JS */
+            flex-direction: column;
+            height: 720px;
+            justify-content: center;
+            overflow: hidden;
+            padding: 60px 80px;
+            position: relative;
+            width: 1280px;
+        }
+
+        /* Активный слайд */
+        .slide-container.active {
+            display: flex !important;
+        }
+
+        .slide-container.bleed-image-layout.active {
+            display: grid !important;
+        }
+
+        /* Декоративные фоновые элементы (Градиентные Blob-эффекты) */
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(20, 184, 166, 0.1) 0%, rgba(20, 184, 166, 0) 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .slide-container::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.08) 0%, rgba(14, 165, 233, 0) 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .slide-container>* {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 2. ТИПОГРАФИКА ДЛЯ ТЕХНОЛОГИЧЕСКОГО СТИЛЯ */
+        .slide-container h1,
+        .slide-container h2,
+        .slide-container h3 {
+            color: #f8fafc;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .slide-container p,
+        .slide-container li,
+        .slide-container .subtitle,
+        .slide-container .number-label,
+        .slide-container th,
+        .slide-container td {
+            color: #94a3b8;
+            /* Спокойный серый для легкого чтения */
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        .slide-container h1 {
+            font-size: 54px;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            color: #f8fafc;
+        }
+
+        .slide-container .slide-title {
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 35px;
+            text-align: left;
+            width: 100%;
+            color: #f8fafc;
+            border-left: 5px solid #14b8a6;
+            /* Фирменный акцент (Teal) */
+            padding-left: 15px;
+        }
+
+        .slide-container h3 {
+            font-size: 26px;
+            color: #14b8a6;
+            margin-bottom: 12px;
+        }
+
+        .slide-container .subtitle {
+            font-size: 22px;
+            margin-top: 15px;
+            color: #94a3b8;
+            max-width: 850px;
+        }
+
+        .slide-container .content-area {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* 3. ШАБЛОНЫ ПРЕЗЕНТАЦИОННЫХ МАКЕТОВ */
+
+        /* Заглавный Слайд */
+        .title-layout {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .title-layout .tag {
+            background-color: rgba(20, 184, 166, 0.1);
+            color: #14b8a6;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(20, 184, 166, 0.3);
+        }
+
+        /* Разделитель Секций */
+        .section-title-layout {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .section-title-layout hr {
+            border: none;
+            height: 4px;
+            background: linear-gradient(90deg, #14b8a6, #0ea5e9);
+            width: 120px;
+            margin-bottom: 25px;
+            border-radius: 2px;
+        }
+
+        .section-title-layout h2 {
+            font-size: 56px;
+            color: #f8fafc;
+            margin-bottom: 15px;
+        }
+
+        /* Две симметричные плитки */
+        .two-column.tiled {
+            align-items: stretch;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            width: 100%;
+        }
+
+        .two-column.tiled>div {
+            background-color: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 35px;
+            transition: border-color 0.3s ease;
+        }
+
+        .two-column.tiled>div:hover {
+            border-color: rgba(20, 184, 166, 0.4);
+        }
+
+        .two-column.tiled h3 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .two-column.tiled ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .two-column.tiled li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 12px;
+            color: #cbd5e1;
+        }
+
+        .two-column.tiled li::before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            color: #14b8a6;
+        }
+
+        /* Плитки с Иконками */
+        .tiled-content {
+            align-items: stretch;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .tile {
+            align-items: center;
+            background-color: #111827;
+            border-radius: 12px;
+            border: 1px solid #1f2937;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: flex-start;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .tile .icon {
+            color: #14b8a6;
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        /* Списки со Стильными Иконками */
+        .bullet-list {
+            width: 100%;
+            max-width: 950px;
+        }
+
+        .bullet-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .bullet-list li {
+            position: relative;
+            padding-left: 55px;
+            margin-bottom: 20px;
+        }
+
+        .bullet-list i {
+            position: absolute;
+            left: 5px;
+            top: 4px;
+            font-size: 26px;
+            color: #14b8a6;
+        }
+
+        .bullet-list li strong {
+            color: #f8fafc;
+            font-size: 20px;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        /* Изображение и Текст (Для кейсов) */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            width: 100%;
+            align-items: center;
+        }
+
+        .case-box {
+            background-color: #111827;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ef4444;
+            /* Красный маркер для "Было" */
+        }
+
+        .case-box.success {
+            border-left-color: #10b981;
+            /* Зеленый маркер для "Стало" */
+        }
+
+        .case-box h4 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ef4444;
+        }
+
+        .case-box.success h4 {
+            color: #10b981;
+        }
+
+        .case-box p {
+            color: #cbd5e1;
+            font-size: 16px;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .image-wrapper {
+            border-radius: 12px;
+            overflow: hidden;
+            height: 380px;
+            border: 1px solid #1f2937;
+        }
+
+        .image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Выделенные Цифры (Крупный Фокус) */
+        .highlight-numbers-layout {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            width: 100%;
+        }
+
+        .highlight-numbers-layout>div:first-child {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .highlight-numbers-layout .number {
+            font-size: 130px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            line-height: 1;
+            background: linear-gradient(135deg, #14b8a6, #0ea5e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .highlight-numbers-layout .number-label {
+            font-size: 22px;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Таблицы */
+        .table-layout {
+            width: 100%;
+        }
+
+        .table-layout table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-layout th {
+            background-color: #111827;
+            color: #f8fafc;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 500;
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 2px solid #1f2937;
+        }
+
+        .table-layout td {
+            padding: 18px 20px;
+            border-bottom: 1px solid #1f2937;
+            color: #cbd5e1;
+            font-size: 16px;
+        }
+
+        .table-layout tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Стилизованные блоки кода */
+        .code-box {
+            background-color: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            color: #38bdf8;
+            font-size: 16px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            width: 100%;
+        }
+
+        /* Прогресс-Линейка (Таймлайн) */
+        .timeline-layout {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            width: 100%;
+            height: 350px;
+            align-items: stretch;
+        }
+
+        .timeline-layout .timeline-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #1f2937;
+            transform: translateY(-2px);
+            z-index: 0;
+        }
+
+        .timeline-item {
+            width: 30%;
+            position: relative;
+            text-align: center;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 18px;
+            height: 18px;
+            background-color: #0b0f19;
+            border: 4px solid #14b8a6;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+        }
+
+        .timeline-item .content-wrapper {
+            position: absolute;
+            width: 100%;
+            left: 0;
+        }
+
+        .timeline-item:nth-child(odd) .content-wrapper {
+            bottom: 50%;
+            margin-bottom: 25px;
+        }
+
+        .timeline-item:nth-child(even) .content-wrapper {
+            top: 50%;
+            margin-top: 25px;
+        }
+
+        .timeline-item h3 {
+            font-size: 22px;
+            color: #14b8a6;
+            margin-bottom: 8px;
+        }
+
+        .timeline-item p {
+            font-size: 15px;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        /* Цитаты */
+        .quote-layout {
+            margin: 0 auto;
+            text-align: center;
+            width: 85%;
+        }
+
+        .quote-layout blockquote {
+            color: #f8fafc;
+            font-size: 38px;
+            font-weight: 500;
+            font-family: 'Space Grotesk', sans-serif;
+            line-height: 1.4;
+            margin: 0 0 25px 0;
+            padding: 0 40px;
+            position: relative;
+        }
+
+        .quote-layout blockquote::before,
+        .quote-layout blockquote::after {
+            color: #14b8a6;
+            content: '"';
+            font-size: 100px;
+            line-height: 0;
+            position: absolute;
+            opacity: 0.3;
+        }
+
+        .quote-layout blockquote::before {
+            left: -20px;
+            top: 30px;
+        }
+
+        .quote-layout blockquote::after {
+            bottom: -10px;
+            right: -20px;
+        }
+
+        .quote-layout cite {
+            color: #94a3b8;
+            font-size: 20px;
+            font-style: normal;
+        }
+
+        /* Bleed Image Right layout */
+        .slide-container.bleed-image-layout {
+            align-items: start;
+            display: grid;
+            gap: 50px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            padding: 0;
+        }
+
+        .slide-container.bleed-image-layout>.content-container {
+            padding: 60px 0 60px 80px;
+            width: 100%;
+        }
+
+        .slide-container.bleed-image-layout>.image-container {
+            height: 100%;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .slide-container.bleed-image-layout img.bleed-image-side {
+            border-radius: 0 12px 12px 0;
+            display: block;
+            height: 720px;
+            object-fit: cover;
+            object-position: center;
+            width: 100%;
+        }
+
+        .slide-container.bleed-image-layout .bleed-text-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Q&A Макет */
+        .qa-layout {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            align-self: center;
+        }
+
+        .qa-layout h2 {
+            font-size: 72px;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #14b8a6, #0ea5e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .qa-layout .contact-info {
+            color: #94a3b8;
+            font-size: 20px;
+            margin-top: 40px;
+            border-top: 1px solid #1f2937;
+            padding-top: 20px;
+            width: 60%;
+        }
+
+        /* Таймер обратного отсчета */
+        .timer-display {
+            font-size: 110px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: #14b8a6;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(20, 184, 166, 0.3);
+        }
+
+        /* ИНТЕРАКТИВНОЕ УПРАВЛЕНИЕ (ТЕМНАЯ СТИЛЬНАЯ ПАНЕЛЬ) */
+        .presentation-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #14b8a6;
+            border-radius: 30px;
+            padding: 10px 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .presentation-controls button {
+            background: none;
+            border: none;
+            color: #f8fafc;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s;
+        }
+
+        .presentation-controls button:hover {
+            color: #14b8a6;
+        }
+
+        .presentation-controls .slide-counter {
+            color: #94a3b8;
+            font-size: 14px;
+            border-left: 1px solid #1f2937;
+            border-right: 1px solid #1f2937;
+            padding: 0 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Слайд 1: Главный Титульный -->
+    <div class="slide-container active" id="slide1">
+        <div class="title-layout">
+            <div class="tag">Марафон по ИИ: День 1</div>
+            <h1>Урок 1: Текстовый ИИ</h1>
+            <p class="subtitle">Как превратить нейросеть в своего самого производительного и преданного цифрового
+                помощника.</p>
+        </div>
+    </div>
+
+    <!-- Слайд 2: Технические правила -->
+    <div class="slide-container" id="slide2">
+        <h2 class="slide-title">Технические правила марафона</h2>
+        <div class="content-area">
+            <div class="tiled-content">
+                <div class="tile">
+                    <div class="icon"><i class="fa-solid fa-clock"></i></div>
+                    <h3>Длительность</h3>
+                    <p>Мы работаем ровно 2 часа в максимально интенсивном и динамичном темпе.</p>
+                </div>
+                <div class="tile">
+                    <div class="icon"><i class="fa-solid fa-video"></i></div>
+                    <h3>Запись вебинара</h3>
+                    <p>Видеозапись будет полностью доступна в вашем чате уже в ближайшее время.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 3: Главная ошибка новичка -->
+    <div class="slide-container" id="slide3">
+        <h2 class="slide-title">ИИ — это не поисковая система</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>ИИ — это не база данных. Это цифровая модель человеческого мышления.</blockquote>
+                <cite>Забудьте про короткие поисковые запросы в два-три слова.</cite>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 4: Кто такой ChatGPT/Claude на самом деле? -->
+    <div class="slide-container" id="slide4">
+        <h2 class="slide-title">Кто такой ИИ на самом деле?</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div>
+                    <h3>Ваш новый электронный стажер</h3>
+                    <p>Представьте, что к вам в команду нанялся уникальный сотрудник со следующими качествами:</p>
+                    <div class="bullet-list" style="margin-top: 20px;">
+                        <ul>
+                            <li><i class="fa-solid fa-graduation-cap"></i> <strong>Дипломы всех вузов мира</strong> —
+                                помнит всю историю, законы и теории.</li>
+                            <li><i class="fa-solid fa-briefcase"></i> <strong>0 лет реального опыта</strong> — абсолютно
+                                не умеет читать мысли.</li>
+                            <li><i class="fa-solid fa-comment-slash"></i> <strong>0% контекста вашей жизни</strong> —
+                                ничего не знает о вашей аудитории.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div>
+                    <div class="image-wrapper">
+                        <img src="http://googleusercontent.com/image_collection/image_retrieval/11808670615781540957_0"
+                            alt="Futuristic digital assistant robotic rendering">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 5: Эволюция текстовых моделей -->
+    <div class="slide-container" id="slide5">
+        <h2 class="slide-title">Эволюция текстовых моделей</h2>
+        <div class="content-area">
+            <div class="timeline-layout">
+                <div class="timeline-line"></div>
+                <div class="timeline-item">
+                    <div class="content-wrapper">
+                        <h3>2022: GPT-3</h3>
+                        <p>Простые автотексты, генерация бессвязных рефератов, частые грубые логические ошибки.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="content-wrapper">
+                        <h3>2024: GPT-4</h3>
+                        <p>Появление сложной логики, сдача экзаменов на уровне отличников вузов, базовый анализ.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="content-wrapper">
+                        <h3>Наше время</h3>
+                        <p>Мультимодальность, мгновенные пошаговые рассуждения, глубокое понимание контекста.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 6: Главная битва: ChatGPT vs Claude -->
+    <div class="slide-container" id="slide6">
+        <h2 class="slide-title">ChatGPT против Claude</h2>
+        <div class="content-area">
+            <div class="two-column tiled">
+                <div>
+                    <h3><i class="fa-solid fa-brain" style="color: #0ea5e9;"></i> ChatGPT (OpenAI)</h3>
+                    <p>Универсальный логический гигант:</p>
+                    <ul>
+                        <li>Отличное решение математических и логических задач.</li>
+                        <li>Идеален для написания сложного программного кода.</li>
+                        <li>Безупречно работает с таблицами и числовыми массивами.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3><i class="fa-solid fa-pen-nib" style="color: #14b8a6;"></i> Claude (Anthropic)</h3>
+                    <p>Интеллигентный редактор и эмпат:</p>
+                    <ul>
+                        <li>Пишет потрясающим, живым человеческим языком.</li>
+                        <li>Удерживает гигантские объемы данных во внутренней памяти.</li>
+                        <li>Прекрасно улавливает полутона, стиль и настроение текста.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 7: Интерактивный опрос -->
+    <div class="slide-container" id="slide7">
+        <h2 class="slide-title">Ваш уровень работы с ИИ</h2>
+        <div class="content-area">
+            <div class="highlight-numbers-layout">
+                <div>
+                    <div class="number">0 – 5</div>
+                    <div class="number-label">Оцените свой опыт в чате</div>
+                </div>
+                <div style="max-width: 50%;">
+                    <h3>Нам очень важно познакомиться</h3>
+                    <p>Напишите в чат трансляции цифру:</p>
+                    <p><strong>0</strong> — «Ни разу не запускал нейросети»</p>
+                    <p><strong>3</strong> — «Иногда пишу простые бытовые запросы»</p>
+                    <p><strong>5</strong> — «Использую каждый день для профессиональных задач»</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 8: Что такое промпт? -->
+    <div class="slide-container" id="slide8">
+        <h2 class="slide-title">Что такое промпт?</h2>
+        <div class="content-area">
+            <div class="timeline-layout" style="height: 300px;">
+                <div class="timeline-line"></div>
+                <div class="timeline-item" style="width: 30%;">
+                    <div class="content-wrapper">
+                        <h3>1. Ваши мысли</h3>
+                        <p>Сырая идея, задача или проблема, которую необходимо решить в реальной жизни.</p>
+                    </div>
+                </div>
+                <div class="timeline-item" style="width: 30%;">
+                    <div class="content-wrapper">
+                        <h3>2. Промпт (Запрос)</h3>
+                        <p>Перевод ваших мыслей на понятный для языковой модели язык четких инструкций.</p>
+                    </div>
+                </div>
+                <div class="timeline-item" style="width: 30%;">
+                    <div class="content-wrapper">
+                        <h3>3. Результат</h3>
+                        <p>Точный, профессиональный текстовый ответ, готовый к интеграции в вашу работу.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 9: Золотая формула промпта -->
+    <div class="slide-container" id="slide9">
+        <h2 class="slide-title">Золотая формула промпта</h2>
+        <div class="content-area">
+            <div class="two-column tiled">
+                <div
+                    style="grid-column: span 2; background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(14, 165, 233, 0.1)); border: 1px dashed #14b8a6; padding: 30px;">
+                    <h3 style="text-align: center; font-size: 32px; color: #f8fafc; margin-bottom: 20px;">Анатомия
+                        идеального запроса</h3>
+                    <p
+                        style="font-size: 26px; text-align: center; color: #14b8a6; font-family: 'Space Grotesk', sans-serif; font-weight: bold; margin: 0;">
+                        Роль + Контекст + Задача + Ограничения + Формат вывода
+                    </p>
+                </div>
+            </div>
+            <p class="subtitle" style="text-align: center; margin-top: 30px;">Исключение хотя бы одного элемента из этой
+                структуры снижает качество ответа ИИ более чем на 50%.</p>
+        </div>
+    </div>
+
+    <!-- Слайд 10: Компонент 1: РОЛЬ -->
+    <div class="slide-container" id="slide10">
+        <h2 class="slide-title">Компонент 1: РОЛЬ (Актерство ИИ)</h2>
+        <div class="content-area">
+            <div class="bullet-list">
+                <ul>
+                    <li>
+                        <i class="fa-solid fa-masks-theater"></i>
+                        <strong>Зачем нужна роль?</strong>
+                        <p>ИИ содержит в себе колоссальный объем разнородной информации. Роль позволяет мгновенно сузить
+                            область поиска и активировать нужный пласт ассоциаций.</p>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-terminal"></i>
+                        <strong>Примеры активации роли:</strong>
+                        <p>«Действуй как опытный финансовый аналитик технологических стартапов...» или «Представь, что
+                            ты дотошный выпускающий редактор книг в стиле Ильяхова...»</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 11: Компонент 2: КОНТЕКСТ -->
+    <div class="slide-container" id="slide11">
+        <h2 class="slide-title">Компонент 2: КОНТЕКСТ</h2>
+        <div class="content-area">
+            <div class="bullet-list">
+                <ul>
+                    <li>
+                        <i class="fa-solid fa-folder-open"></i>
+                        <strong>Погружение в вашу ситуацию:</strong>
+                        <p>Расскажите ИИ, кто вы, для кого делаете задачу, в чем уникальность вашего продукта и какая
+                            текущая рыночная ситуация вокруг вас.</p>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <strong>Пример контекста:</strong>
+                        <p>«Мы открываем небольшую семейную кофейню безглютеновой выпечки в спальном районе. Наш бюджет
+                            минимален, наши основные клиенты — молодые мамы».</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 12: Компонент 3: ЗАДАЧА -->
+    <div class="slide-container" id="slide12">
+        <h2 class="slide-title">Компонент 3: ЗАДАЧА</h2>
+        <div class="content-area">
+            <div class="bullet-list">
+                <ul>
+                    <li>
+                        <i class="fa-solid fa-bullseye"></i>
+                        <strong>Глаголы действия вместо абстракций:</strong>
+                        <p>Избегайте фраз типа «помоги мне с идеями». Ставьте задачу максимально жестко и понятно для
+                            математических алгоритмов.</p>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-pencil"></i>
+                        <strong>Правильные формулировки:</strong>
+                        <p>«Напиши пост...», «Проанализируй этот финансовый отчет на предмет скрытых рисков...»,
+                            «Сократи данный текст ровно в 3 раза...»</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 13: Компонент 4: ОГРАНИЧЕНИЯ -->
+    <div class="slide-container" id="slide13">
+        <h2 class="slide-title">Компонент 4: ОГРАНИЧЕНИЯ</h2>
+        <div class="content-area">
+            <div class="bullet-list">
+                <ul>
+                    <li>
+                        <i class="fa-solid fa-ban"></i>
+                        <strong>Борьба с галлюцинациями и клише:</strong>
+                        <p>Нейросети обожают лить воду и использовать заезженные рекламные фразы. Ограничения отсекают
+                            все лишнее до начала генерации.</p>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <strong>Примеры жестких ограничений:</strong>
+                        <p>«Не используй штампы вроде "высокое качество по доступным ценам", пиши строго без пафоса,
+                            уложись ровно в 500 символов».</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 14: Компонент 5: ФОРМАТ ВЫВОДА -->
+    <div class="slide-container" id="slide14">
+        <h2 class="slide-title">Компонент 5: ФОРМАТ ВЫВОДА</h2>
+        <div class="content-area">
+            <div class="bullet-list">
+                <ul>
+                    <li>
+                        <i class="fa-solid fa-table-list"></i>
+                        <strong>Управляйте формой представления:</strong>
+                        <p>Зачем тратить время на ручное форматирование ответа? Нейросеть способна мгновенно
+                            структурировать информацию под любой тип файлов.</p>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-code"></i>
+                        <strong>Популярные форматы:</strong>
+                        <p>Сводная таблица с тремя колонками, список формата Markdown, готовый скрипт для интеграции,
+                            email-рассылка.</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 15: Кейс Было/Стало: Как делают все -->
+    <div class="slide-container" id="slide15">
+        <h2 class="slide-title">Промпты: типичные ошибки</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div class="case-box">
+                    <h4>Типичный запрос новичка (БЫЛО):</h4>
+                    <p>«Напиши пост про то, как бороться с прокрастинацией»</p>
+                </div>
+                <div class="case-box" style="border-left-color: #38bdf8;">
+                    <h4>Полученный результат от ИИ:</h4>
+                    <p>«Прокрастинация — это откладывание дел на потом. Чтобы с ней бороться, вам нужно составить план
+                        задач, убрать отвлекающие факторы, делать перерывы и начать действовать прямо сейчас. Помните,
+                        что ваше время ценно!»</p>
+                </div>
+            </div>
+            <p class="subtitle" style="text-align: center; color: #ef4444; margin-top: 30px;"><i
+                    class="fa-solid fa-circle-xmark"></i> Итог: Серый, безликий и водянистый текст, который мгновенно
+                пролистывают в ленте.</p>
+        </div>
+    </div>
+
+    <!-- Слайд 16: Кейс Было/Стало: Сборка промпта -->
+    <div class="slide-container" id="slide16">
+        <h2 class="slide-title">Разбор идеального промпта</h2>
+        <div class="content-area">
+            <div class="bullet-list">
+                <ul>
+                    <li><i class="fa-solid fa-user-ninja"></i> <strong>[Роль]</strong> Действуй как эксперт по
+                        тайм-менеджменту и когнитивный психолог.</li>
+                    <li><i class="fa-solid fa-info"></i> <strong>[Контекст]</strong> Мы пишем для людей, которые
+                        завалены делами (учебой или работой), чувствуют вину за лень и сливают время в соцсетях.</li>
+                    <li><i class="fa-solid fa-crosshairs"></i> <strong>[Задача]</strong> Напиши пост, который начнется с
+                        жесткого разоблачения стандартных мифов о прокрастинации.</li>
+                    <li><i class="fa-solid fa-shield-halved"></i> <strong>[Ограничения]</strong> Без банальных советов
+                        вроде «просто начни», без канцеляризмов. Пиши живым языком.</li>
+                    <li><i class="fa-solid fa-file-invoice"></i> <strong>[Формат]</strong> До 800 знаков, с абзацами,
+                        выдели жирным ключевой психологический лайфхак.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 17: Кейс Было/Стало: Результат -->
+    <div class="slide-container" id="slide17">
+        <h2 class="slide-title">Сравнение результатов генерации</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div>
+                    <div class="case-box" style="height: 320px; overflow: hidden; margin-bottom: 0;">
+                        <h4>Стандартный ответ:</h4>
+                        <p style="font-size: 14px; line-height: 1.4;">«Успех — это результат упорного труда и
+                            правильного мышления. Чтобы достичь своих целей, важно сохранять мотивацию, верить в себя и
+                            не бояться трудностей.»</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="case-box success" style="height: 320px; overflow-y: auto; margin-bottom: 0;">
+                        <h4>По Золотой Формуле:</h4>
+                        <p style="font-size: 14px; line-height: 1.4;"><strong>«Почему
+                            "просто начни" — это худший совет в вашей жизни?</strong>
+
+                            Когда мы откладываем важный отчет или сложную домашку, дело вовсе не в лени. Наш мозг просто
+                            пытается защитить нас от стресса. Для него непонятная задача — это физическая угроза, как
+                            саблезубый тигр.
+
+                            Вот работающий научный лайфхак: обманите свой мозг правилом "5 минут". Договоритесь с собой,
+                            что будете делать сложную задачу ровно 5 минут, а потом имеете полное право бросить и пойти
+                            листать ленту.
+
+                            Секрет в том, что в 80% случаев мозг втягивается в процесс, страх уходит, и вы спокойно
+                            доводите дело до конца. Попробуйте прямо сейчас!»</p>
+                    </div>
+                </div>
+            </div>
+            <p class="subtitle" style="text-align: center; color: #10b981; margin-top: 15px;"><i
+                    class="fa-solid fa-circle-check"></i> Итог: Цепляющий, живой и глубокий текст, вызывающий доверие и
+                желание начать действовать.</p>
+        </div>
+    </div>
+
+    <!-- Слайд 18: Промежуточный вывод -->
+    <div class="slide-container" id="slide18">
+        <h2 class="slide-title">Главный закон ИИ-эры</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote style="font-size: 44px; color: #14b8a6;">Каков вопрос — таков ответ.</blockquote>
+                <cite>Качество работы искусственного интеллекта на 100% определяется качеством и глубиной вашего
+                    промпта.</cite>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 19: Экватор: Вопросы и кофе -->
+    <div class="slide-container" id="slide19">
+        <h2 class="slide-title">Экватор: Вопросы и кофе</h2>
+        <div class="content-area">
+            <div class="highlight-numbers-layout">
+                <div>
+                    <div class="timer-display" id="timer">05:00</div>
+                    <div class="number-label">минут перерыв</div>
+                </div>
+                <div style="max-width: 50%;">
+                    <h3>Время выдохнуть и пообщаться</h3>
+                    <p>Мы прошли ровно половину нашего вебинара. Налейте чаю или кофе, пока мы готовимся к разбору самых
+                        продвинутых техник!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 20: Уровень Про: Продвинутые фишки -->
+    <div class="slide-container" id="slide20">
+        <div class="section-title-layout">
+            <hr>
+            <h2>Блок 3: Продвинутые техники</h2>
+            <p class="subtitle" style="text-align: center;">Как заставить искусственный интеллект делать сложную
+                интеллектуальную работу за вас.</p>
+        </div>
+    </div>
+
+    <!-- Слайд 21: Техника №1: Обратное интервью -->
+    <div class="slide-container" id="slide21">
+        <h2 class="slide-title">Техника №1: Обратное интервью</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div>
+                    <h3>Пусть ИИ допросит вас сам</h3>
+                    <p>Если вам лень писать ТЗ, или вы не знаете, какие данные нужны нейросети для идеальной работы —
+                        переверните игру.</p>
+                    <p style="margin-top: 15px; color: #14b8a6; font-weight: 600;">Пусть искусственный интеллект
+                        превратится в профессионального интервьюера и сам соберет с вас нужную фактуру!</p>
+                </div>
+                <div>
+                    <div class="image-wrapper">
+                        <img src="http://googleusercontent.com/image_collection/image_retrieval/1656563959843372564_0"
+                            alt="Sleek glowing digital network art render">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 22: Промпт Обратного интервью -->
+    <div class="slide-container" id="slide22">
+        <h2 class="slide-title">Промпт Обратного интервью</h2>
+        <div class="content-area">
+            <div class="code-box">«Я хочу составить маркетинговый план для [своего проекта]. Действуй как ведущий маркетолог в этой сфере. Не пиши план сразу. Задай мне по очереди 5 самых важных и глубоких вопросов,чтобы собрать необходимый контекст. Я отвечу на них, и после этого ты выдашь идеальный результат».</div>
+        </div>
+    </div>
+
+    <!-- Слайд 23: Пример Обратного интервью -->
+    <div class="slide-container" id="slide23">
+        <h2 class="slide-title">Пример Обратного интервью</h2>
+        <div class="content-area">
+            <div class="table-layout">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Шаг</th>
+                            <th>Кто говорит</th>
+                            <th>Текст диалога</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Шаг 1</strong></td>
+                            <td style="color: #14b8a6;"><i class="fa-solid fa-robot"></i> ИИ (Вопрос)</td>
+                            <td>«Каков ваш бюджет на продвижение и в каких соцсетях планируете работать?»</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Шаг 2</strong></td>
+                            <td style="color: #0ea5e9;"><i class="fa-solid fa-user"></i> Вы (Ответ)</td>
+                            <td>«Бюджет около 20 000 руб. Основная площадка — Telegram-канал».</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Шаг 3</strong></td>
+                            <td style="color: #14b8a6;"><i class="fa-solid fa-robot"></i> ИИ (Итог)</td>
+                            <td>Генерирует точечную стратегию именно под ваш бюджет, без лишней воды.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 24: Техника №2: Обучение на примерах -->
+    <div class="slide-container" id="slide24">
+        <h2 class="slide-title">Техника №2: Обучение на примерах</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div>
+                    <h3>Few-Shot Prompting</h3>
+                    <p>Искусственные нейронные сети невероятно круто обучаются на лету с помощью паттернов и примеров.
+                    </p>
+                    <p style="margin-top: 15px; color: #14b8a6; font-weight: 600;">Вместо долгого описания ваших
+                        стандартов качества — просто покажите ИИ готовые примеры «КАК НАДО».</p>
+                </div>
+                <div>
+                    <div class="image-wrapper">
+                        <img src="http://googleusercontent.com/image_collection/image_retrieval/16410490183787663530_0"
+                            alt="glowing digital scales neon background artwork">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 25: Копирование авторского стиля -->
+    <div class="slide-container" id="slide25">
+        <h2 class="slide-title">Копирование авторского стиля</h2>
+        <div class="content-area">
+            <div class="code-box">«Вот 3 моих лучших авторских поста:
+                [Пост 1]
+                [Пост 2]
+                [Пост 3] <br>Проанализируй мой стиль письма: длину предложений, использование метафор, юмор, форматирование. Запомни этот тон. А теперь напиши новый пост на тему Х, полностью скопировав мой авторский стиль».</div>
+        </div>
+    </div>
+
+    <!-- Слайд 26: Техника №3: Цепочка рассуждений -->
+    <div class="slide-container" id="slide26">
+        <h2 class="slide-title">Техника №3: Цепочка рассуждений</h2>
+        <div class="content-area">
+            <div class="bullet-list">
+                <ul>
+                    <li>
+                        <i class="fa-solid fa-gears"></i>
+                        <strong>Chain-of-Thought (CoT):</strong>
+                        <p>ИИ склонен выдавать наиболее вероятный ответ мгновенно, что иногда ведет к грубым логическим
+                            сбоям в сложных вычислениях.</p>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <strong>Заставьте модель думать медленно:</strong>
+                        <p>Принудительное выстраивание цепочки рассуждений шаг за шагом увеличивает точность финального
+                            аналитического ответа на 30–45%.</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 27: Фраза для сложных задач -->
+    <div class="slide-container" id="slide27">
+        <h2 class="slide-title">Фраза для сложных задач</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote style="font-size: 48px; color: #14b8a6; font-family: 'Courier New', monospace;">«Think
+                    step-by-step»</blockquote>
+                <cite>«Рассуждай пошагово и подробно описывай логику каждого своего действия перед тем, как выдать
+                    итоговый ответ».</cite>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 28: Практика в прямом эфире -->
+    <div class="slide-container" id="slide28">
+        <div class="section-title-layout">
+            <hr>
+            <h2>Блок 4: Живая практика</h2>
+            <p class="subtitle" style="text-align: center;">Переходим в интерфейсы Claude и ChatGPT. Время разобрать
+                ваши реальные ниши в прямом эфире!</p>
+        </div>
+    </div>
+
+    <!-- Слайд 29: Что мы сегодня узнали? -->
+    <div class="slide-container" id="slide29">
+        <h2 class="slide-title">Что мы сегодня узнали?</h2>
+        <div class="content-area">
+            <div class="bullet-list">
+                <ul>
+                    <li><i class="fa-solid fa-square-check"></i> <strong>ИИ — это стажер, а не поиск</strong>. Ему
+                        всегда нужно ставить взрослое, подробное ТЗ (промпт).</li>
+                    <li><i class="fa-solid fa-square-check"></i> <strong>Золотая формула промпта</strong>: Роль +
+                        Контекст + Задача + Ограничения + Формат.</li>
+                    <li><i class="fa-solid fa-square-check"></i> <strong>ChatGPT vs Claude</strong>. Первого берем для
+                        точной логики и кода, второго — для живого стиля.</li>
+                    <li><i class="fa-solid fa-square-check"></i> <strong>Секретные приемы</strong>: «Обратное интервью»,
+                        Few-Shot обучение и цепочки CoT.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 30: Страх: ИИ заменит людей? -->
+    <div class="slide-container" id="slide30">
+        <h2 class="slide-title">Главный инсайт эпохи ИИ</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote style="font-size: 38px;">«ИИ не заменит человека. Но люди, использующие ИИ, очень быстро
+                    заменят тех, кто его не использует».</blockquote>
+                <cite>Станьте тем самым незаменимым специалистом новой эпохи.</cite>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 31: Домашнее задание (бывший 32) -->
+    <div class="slide-container" id="slide31">
+        <h2 class="slide-title">Домашнее задание</h2>
+        <div class="content-area">
+            <div class="bullet-list">
+                <ul>
+                    <li>
+                        <i class="fa-solid fa-circle-1" style="color: #14b8a6;"></i>
+                        <strong>Зарегистрируйтесь в системе</strong>
+                        <p>Создайте аккаунт в ChatGPT или Claude (подробная инструкция есть в нашем Telegram-канале).
+                        </p>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-circle-2" style="color: #14b8a6;"></i>
+                        <strong>Решите рабочую или бытовую задачу</strong>
+                        <p>Напишите промпт строго по Золотой Формуле: задайте роль, детальный контекст и четкие
+                            ограничения.</p>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-circle-3" style="color: #14b8a6;"></i>
+                        <strong>Примените Обратное интервью и сдайте отчет</strong>
+                        <p>Заставьте ИИ задать вам вопросы. Сделайте скриншот переписки и отправьте в чат марафона для
+                            получения баллов.</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 32: Ответы на вопросы (бывший 33) -->
+    <div class="slide-container" id="slide32">
+        <div class="qa-layout">
+            <h2>Время интерактива!</h2>
+            <p class="subtitle" style="text-align: center;">Задавайте любые вопросы по первому дню марафона. Будем
+                разбирать сложные моменты и технические нюансы вместе.</p>
+            <div class="contact-info">
+                Пишите свои вопросы в чат прямо сейчас. Я с удовольствием на них отвечу!
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайд 33: Финал марафона (бывший 34) -->
+    <div class="slide-container" id="slide33">
+        <div class="qa-layout">
+            <h2>Спасибо за внимание!</h2>
+            <p class="subtitle" style="text-align: center;">Увидимся на следующем уроке нашего марафона.</p>
+            <div class="contact-info">
+                Следующий день нашего марафона начнется точно по расписанию. Готовьтесь творить настоящую цифровую
+                магию!
+            </div>
+        </div>
+    </div>
+
+    <!-- ИНТЕРАКТИВНОЕ УПРАВЛЕНИЕ ПРЕЗЕНТАЦИЕЙ (БЕЗ СПИКЕР-СКРИПТОВ) -->
+    <div class="presentation-controls">
+        <button onclick="changeSlide(-1)"><i class="fa-solid fa-arrow-left"></i> Назад</button>
+        <span class="slide-counter" id="slideCounter">Слайд 1 из 33</span>
+        <button onclick="changeSlide(1)">Вперед <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 33;
+
+        // Управление отображением слайдов
+        function updateSlideDisplay() {
+            const slides = document.querySelectorAll('.slide-container');
+            slides.forEach(slide => slide.classList.remove('active'));
+
+            const activeSlide = document.getElementById('slide' + currentSlide);
+            if (activeSlide) {
+                activeSlide.classList.add('active');
+            }
+
+            document.getElementById('slideCounter').innerText = `Слайд ${currentSlide} из ${totalSlides}`;
+
+            // Перезапускать таймер, если вернулись на слайд 19
+            if (currentSlide === 19) {
+                startTimer(300, document.querySelector('#timer'));
+            } else {
+                clearInterval(timerInterval);
+            }
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 1) currentSlide = 1;
+            if (currentSlide > totalSlides) currentSlide = totalSlides;
+            updateSlideDisplay();
+        }
+
+        // Поддержка стрелок клавиатуры и пробела
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowRight' || event.key === 'Space') {
+                event.preventDefault();
+                changeSlide(1);
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                changeSlide(-1);
+            }
+        });
+
+        // Логика таймера для слайда Экватора
+        let timerInterval;
+        function startTimer(duration, display) {
+            clearInterval(timerInterval);
+            let timer = duration, minutes, seconds;
+            timerInterval = setInterval(function () {
+                minutes = parseInt(timer / 60, 10);
+                seconds = parseInt(timer % 60, 10);
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                display.textContent = minutes + ":" + seconds;
+
+                if (--timer < 0) {
+                    clearInterval(timerInterval);
+                    display.textContent = "00:00";
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+
+</html>
